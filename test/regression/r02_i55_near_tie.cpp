@@ -14,7 +14,6 @@
 #include <random>
 #include <string>
 #include <string_view>
-#include <system_error>
 #include <type_traits>
 
 #include "include/Algos/Competition.hpp"
@@ -22,9 +21,6 @@
 #include "include/Algos/Floating/Exponential.hpp"
 #include "include/Helpers/Assembly.hpp"
 #include "include/Helpers/Tests.hpp"
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wfloat-equal"
 
 using namespace Bin2Chars::Tests;
 
@@ -133,7 +129,8 @@ namespace
 
           std::from_chars(decimal.data(), decimal.data() + decimal.size(), value, std::chars_format::general);
 
-          if(!std::isfinite(value) || value == T{ 0 })
+          const int cls = std::fpclassify(value);
+          if(cls != FP_NORMAL && cls != FP_SUBNORMAL)
             continue;
 
           check_neighbours(stats, value, precision, true, "sci");
@@ -159,7 +156,7 @@ namespace
 
           std::from_chars(decimal.data(), decimal.data() + decimal.size(), value, std::chars_format::general);
 
-          if(value == T{ 0 })
+          if(std::fpclassify(value) == FP_ZERO)
             continue;
 
           check_neighbours(stats, value, precision, false, "fix");
@@ -185,7 +182,8 @@ namespace
 
         std::from_chars(decimal.data(), decimal.data() + decimal.size(), value, std::chars_format::general);
 
-        if(!std::isfinite(value) || value == T{ 0 })
+        const int cls = std::fpclassify(value);
+        if(cls != FP_NORMAL && cls != FP_SUBNORMAL)
           continue;
 
         check_neighbours(stats, value, precision, true, "sci");
@@ -243,5 +241,4 @@ BOOST_AUTO_TEST_CASE(test_R02_I55_near_tie_rounding)
   run_test<double>(N);
 }
 
-#pragma GCC diagnostic pop
 //
