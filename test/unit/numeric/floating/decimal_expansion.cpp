@@ -63,6 +63,9 @@ namespace
 
       if(bin2chars != std_format)
       {
+        // thanks to MSVC and AppleClang output nan is kinda impl def
+        if(bin2chars.contains("nan") && std_format.contains("nan"))
+          continue;
 #ifdef BIN2CHARS_CIBUILD
         BOOST_REQUIRE(bin2chars == std_format);
 #else
@@ -109,6 +112,9 @@ namespace
 
       if(bin2chars != std_format)
       {
+        // thanks to MSVC and AppleClang output nan is kinda impl def
+        if(bin2chars.contains("nan") && std_format.contains("nan"))
+          continue;
 
 #ifdef BIN2CHARS_CIBUILD
         BOOST_REQUIRE(bin2chars == std_format);

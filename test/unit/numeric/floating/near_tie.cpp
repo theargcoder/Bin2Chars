@@ -174,7 +174,7 @@ namespace
         ryu = Bin2Chars::Numeric::Ryu::Fixed::ToStr(val, PRECISION);
       }
 
-      if(bin2chars == std_format)
+      if(bin2chars == std_format || (bin2chars.contains("nan") && std_format.contains("nan")))
         return;
 
       ++err_ct;
