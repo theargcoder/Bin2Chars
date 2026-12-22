@@ -374,7 +374,7 @@ if(IS_GCC OR IS_CLANG)
         -ftrivial-auto-var-init=pattern
         -fstack-protector-strong)
 
-      add_link_options(-fsanitize=address -fsanitize=undefined
+      add_link_options(-fsanitize=address -fsanitize=undefined -fsanitize=vptr
                        -fno-sanitize-recover=all)
 
       add_compile_options(-Wno-invalid-feature-combination)

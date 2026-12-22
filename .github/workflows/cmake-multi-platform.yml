@@ -94,7 +94,7 @@ jobs:
       - name: Install Boost - Windows
         if: runner.os == 'Windows'
         run: |
-          vcpkg install boost-test:x64-windows boost-type-index:x64-windows
+          vcpkg install boost-test:x64-windows boost-type-index:x64-windows boost-multiprecision:x64-windows
 
       - name: Install Boost.Test - macOS
         if: runner.os == 'macOS'
