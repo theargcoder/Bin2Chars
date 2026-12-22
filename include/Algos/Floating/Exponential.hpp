@@ -36,27 +36,25 @@ namespace Bin2Chars::Numeric::Floating::ExponentialNotation
     int exp;
     if(Helpers::Math::IEEE754::GetMantissaExponent<T, base_t>(input, sign, mantissa, exp)) [[unlikely]]
     {
+      buff[len] = '-', len += (sign) > 0;
+
       if(mantissa == 0)
       {
-        std::memcpy(&buff[0], "nan", len = 3);
+        std::memcpy(&buff[len], "nan\0", 4), len += 3;
       }
       else if(mantissa == 1)
       {
-        std::memcpy(&buff[0], "inf", len = 3);
-      }
-      else if(mantissa == 2)
-      {
-        std::memcpy(&buff[0], "-inf", len = 4);
+        std::memcpy(&buff[len], "inf\0", 4), len += 3;
       }
       else
       {
-        buff[0] = '0', len = 1;
+        buff[len] = '0', len += 1;
         if(PRECISION > 0)
         {
           buff[len++] = '.';
           std::memset(&buff[len], '0', static_cast<size_t>(PRECISION)), len += static_cast<unsigned>(PRECISION);
         }
-        std::memcpy(&buff[len], "e+00", 4), len += 4;
+        std::memcpy(&buff[len], "e+00\0", 5), len += 4;
       }
 
       return len;
@@ -100,7 +98,8 @@ namespace Bin2Chars::Numeric::Floating::ExponentialNotation
 
     it--;
 
-    for(; it >= it_beg && precision_missing >= -9; it--) // 9 extra chars (1 chungk) should suffice for rounding purposes ... right??
+    // 9 extra chunks enough for rounding purposes BUT if its all 9's we do it again until we get something distinct to all 9's this resolved NEAR-TIE rounding errors
+    for(; it >= it_beg && (precision_missing >= -9 || digs == 999'999'999); it--)
     {
       base_t curr_prod_lo;
       uint32_t curr_prod_hi;

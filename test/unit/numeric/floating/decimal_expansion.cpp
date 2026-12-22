@@ -63,12 +63,6 @@ namespace
 
       if(bin2chars != std_format)
       {
-        // for some reason std::to_chars likes to put a '-' before a nan; the IEEE754 standard doesnt define that so idk
-        if(bin2chars.contains("nan") && std_format.contains("nan"))
-        {
-          continue;
-        }
-
 #ifdef BIN2CHARS_CIBUILD
         BOOST_REQUIRE(bin2chars == std_format);
 #else
@@ -113,20 +107,14 @@ namespace
 
       ryu = Bin2Chars::Numeric::Ryu::Fixed::ToStr(val, PRECISION);
 
-#ifdef BIN2CHARS_CIBUILD
-      BOOST_REQUIRE(bin2chars == std_format);
-#else
-      BOOST_CHECK_EQUAL(bin2chars, std_format);
-#endif
-
       if(bin2chars != std_format)
       {
-        // for some reason std::to_chars likes to put a '-' before a nan; the IEEE754 standard doesnt define that so idk
-        if(bin2chars.contains("nan") && std_format.contains("nan"))
-        {
-          continue;
-        }
 
+#ifdef BIN2CHARS_CIBUILD
+        BOOST_REQUIRE(bin2chars == std_format);
+#else
+        BOOST_CHECK_EQUAL(bin2chars, std_format);
+#endif
         log_str_and_into_hex(LogHexStr("bin2chars", bin2chars), LogHexStr("std::format", std_format), LogHexStr("ryu", ryu));
 
         bin2chars = Bin2Chars::Numeric::Floating::DigitsPrecision::ToStr(val, PRECISION);

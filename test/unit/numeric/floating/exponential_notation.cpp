@@ -63,9 +63,6 @@ namespace
 
       if(bin2chars != std_format)
       {
-        if(bin2chars.contains("nan") && std_format.contains("nan"))
-          continue;
-
 #ifdef BIN2CHARS_CIBUILD
         BOOST_REQUIRE(bin2chars == std_format);
 #else
@@ -112,9 +109,6 @@ namespace
 
       if(bin2chars != std_format)
       {
-        if(bin2chars.contains("nan") && std_format.contains("nan"))
-          continue;
-
 #ifdef BIN2CHARS_CIBUILD
         BOOST_REQUIRE(bin2chars == std_format);
 #else
@@ -215,7 +209,7 @@ namespace
 
 BOOST_AUTO_TEST_CASE(test_all_floating_point_v)
 {
-  Bin2Chars::Helpers::Assembly::pin_thread_to_cpu(1);
+  Bin2Chars::Helpers::Assembly::pin_thread_to_cpu(0);
 
   // floats // all good
   for(int i = 0; i <= 20; i++)
