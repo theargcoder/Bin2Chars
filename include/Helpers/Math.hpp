@@ -720,8 +720,7 @@ namespace Bin2Chars::Helpers::Math::IEEE754
 
     if(exp == EXPONENT_ALL_BITS_ON) [[unlikely]]
     {
-      const underlying SIGN = bits & ALL_SIGN;
-      mantissa = (man == 0) ? ((SIGN) ? 2 : 1) : 0;
+      mantissa = (man == 0) ? 1 : 0;
       return true;
     }
 
@@ -734,7 +733,7 @@ namespace Bin2Chars::Helpers::Math::IEEE754
     {
       if(man == 0) [[unlikely]]
       {
-        mantissa = 3;
+        mantissa = 2;
         return true;
       }
 
@@ -774,8 +773,7 @@ namespace Bin2Chars::Helpers::Math::IEEE754
 
     if(exp == EXPONENT_ALL_BITS_ON) [[unlikely]]
     {
-      const underlying SIGN = bits & (ALL_SIGN);
-      mantissa = (man == 0) ? ((SIGN) ? 2 : 1) : 0;
+      mantissa = (man == 0) ? 1 : 0;
       return true;
     }
 
@@ -788,7 +786,7 @@ namespace Bin2Chars::Helpers::Math::IEEE754
     {
       if(man == 0) [[unlikely]]
       {
-        mantissa = 3;
+        mantissa = 2;
         return true;
       }
 

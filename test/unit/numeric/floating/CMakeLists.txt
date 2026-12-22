@@ -1,5 +1,7 @@
 add_bin2chars_executable(test_exponential_notation exponential_notation.cpp)
 add_bin2chars_executable(test_decimal_expansion decimal_expansion.cpp)
+add_bin2chars_executable(test_near_tie near_tie.cpp)
 
 add_bin2chars_test(test_exponential_notation)
 add_bin2chars_test(test_decimal_expansion)
+add_bin2chars_test(test_near_tie)

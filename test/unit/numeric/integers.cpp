@@ -195,7 +195,7 @@ namespace
 
 BOOST_AUTO_TEST_CASE(test_all_integegral_v)
 {
-  Bin2Chars::Helpers::Assembly::pin_thread_to_cpu(3);
+  Bin2Chars::Helpers::Assembly::pin_thread_to_cpu(0);
 
   test_and_benchmark_ints<int8_t>(0);
   test_and_benchmark_ints<uint8_t>(0);

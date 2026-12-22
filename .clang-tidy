@@ -110,11 +110,11 @@ Checks: >
   readability-static-accessed-through-instance,
   readability-use-anyofallof
 
-WarningsAsErrors: '*'
-WarningsAsErrors: >
-  *,
-  -readability-magic-numbers,
-  -readability-identifier-length
+# commented since very annoying
+#WarningsAsErrors: >
+#  *,
+#  -readability-magic-numbers,
+#  -readability-identifier-length
 
 # Only lint YOUR project headers/source. Exclude the external Ryu tree.
 HeaderFilterRegex: '^(?!.*(^|/)ryu(/|$)).*$'

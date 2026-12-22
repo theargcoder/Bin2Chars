@@ -38,26 +38,23 @@ namespace Bin2Chars::Numeric::Floating::DigitsPrecision
     int exp;
     if(Helpers::Math::IEEE754::GetMantissaExponent<T, base_t>(input, sign, mantissa, exp)) [[unlikely]]
     {
+      buff[0] = '-', len += (sign) > 0;
       if(mantissa == 0)
       {
-        std::memcpy(&buff[0], "nan", len = 3);
+        std::memcpy(&buff[len], "nan\0", 4), len += 3;
       }
       else if(mantissa == 1)
       {
-        len = 3;
-        std::memcpy(&buff[0], "inf", len = 3);
-      }
-      else if(mantissa == 2)
-      {
-        std::memcpy(&buff[0], "-inf", len = 4);
+        std::memcpy(&buff[len], "inf\0", 4), len += 3;
       }
       else
       {
-        std::memset(&buff[0], '0', len = 1);
+        buff[len] = '0', len += 1;
         if(PRECISION > 0)
         {
           std::memset(&buff[len++], '.', 1);
           std::memset(&buff[len], '0', static_cast<size_t>(PRECISION)), len += static_cast<unsigned>(PRECISION);
+          buff[len] = '\0';
         }
       }
 
@@ -113,7 +110,8 @@ namespace Bin2Chars::Numeric::Floating::DigitsPrecision
 
       it--;
 
-      for(; it >= it_beg && precision_missing > PRECISION; it--)
+      // 9 extra chunks enough for rounding purposes BUT if its all 9's we do it again until we get something distinct to all 9's this resolved NEAR-TIE rounding errors
+      for(; it >= it_beg && (precision_missing > PRECISION || digs == 999'999'999); it--)
       {
         base_t curr_prod_lo;
         uint32_t curr_prod_hi;
@@ -195,7 +193,8 @@ namespace Bin2Chars::Numeric::Floating::DigitsPrecision
       std::swap(buff[start_idx], buff[start_idx + 1]);
     }
 
-    for(; it >= it_beg && precision_missing >= -9; it--) // 9 extra chars (1 chungk) should suffice for rounding purposes ... right??
+    // 9 extra chunks enough for rounding purposes BUT if its all 9's we do it again until we get something distinct to all 9's this resolved NEAR-TIE rounding errors
+    for(; it >= it_beg && (precision_missing >= -9 || digs == 999'999'999); it--)
     {
       base_t curr_prod_lo;
       uint32_t curr_prod_hi;
@@ -327,6 +326,8 @@ namespace Bin2Chars::Numeric::Floating::DigitsPrecision
         }
       }
     }
+
+    buff[len] = '\0';
 
     return len;
   }

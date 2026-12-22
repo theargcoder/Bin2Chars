@@ -1,3 +1,7 @@
+# ============================================================
+# Helper for its child subdirectories
+# ============================================================
+
 function(add_bin2chars_executable name src)
   add_executable(${name} ${src})
   target_link_libraries(${name} PRIVATE Bin2Chars Boost::unit_test_framework)
@@ -17,14 +21,11 @@ function(add_bin2chars_test name)
   add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
-# ------------------------------------------------------------
-# Targets & Tests Setup
-# ------------------------------------------------------------
+# ============================================================
+# Tests & Benchmarks
+# ============================================================
 
-add_bin2chars_executable(test_magic_math magic_math.cpp)
-add_bin2chars_executable(test_exp_table exp_table.cpp)
+enable_testing()
 
-add_bin2chars_test(test_magic_math)
-add_bin2chars_test(test_exp_table)
-
-add_subdirectory(numeric)
+add_subdirectory(unit)
+add_subdirectory(regression)
