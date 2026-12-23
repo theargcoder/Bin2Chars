@@ -248,10 +248,6 @@ namespace Bin2Chars::Helpers::Simd
       requires(std::is_integral_v<T> && std::is_unsigned_v<T>)
     static uint32_t WriteCharsToPtrFowardReturnLength(char *buff, const auto &input) noexcept;
 
-    template <typename T>
-      requires(std::is_integral_v<T> && std::is_unsigned_v<T>)
-    static uint32_t WriteCharsToPtrFowardReturnLength(char *buff, const auto &input) noexcept;
-
     template <>
     uint32_t WriteCharsToPtrFowardReturnLength<uint64_t>(char *buff, const uint64_t &input) noexcept
     {
@@ -356,10 +352,10 @@ namespace Bin2Chars::Helpers::Simd
       const uint64_t dig_10 = input - ((div_9 << 1) + (div_9 << 3));
 
       const uint64_t top_digits = dig_1 | dig_2 << 8U | dig_3 << 16U | dig_4 << 24U | dig_5 << 32U | dig_6 << 40U | dig_7 << 48U | dig_8 << 56U;
-      const unsigned bot_digits = static_cast<unsigned>(dig_9 | dig_10 << 8U);
+      const auto bot_digits = static_cast<unsigned>(dig_9 | dig_10 << 8U);
 
       const uint64_t top_chars = top_digits + ASCII_ZERO;
-      const unsigned bot_chars = static_cast<unsigned>(bot_digits + ASCII_ZERO);
+      const auto bot_chars = static_cast<unsigned>(bot_digits + ASCII_ZERO);
 
       const uint64_t output_top = (lead_z_top >= 8) ? 0ULL : top_chars >> (lead_z_top << 3U);
       const unsigned output_bot = bot_chars >> (lead_z_bot << 3U);
@@ -440,12 +436,6 @@ namespace Bin2Chars::Helpers::Simd
       const unsigned div_8 = (static_cast<uint64_t>(input) * 0x51EB851FULL) >> 37U;
       const unsigned div_9 = (static_cast<uint64_t>(input) * 0xCCCCCCCDULL) >> 35U;
 
-      constexpr unsigned len = MIN_LEN;
-      constexpr unsigned lead_z_top = 10U - len;
-
-      constexpr unsigned lead_z_bot = (len >= 2U) ? 0U : 2U - len;
-      constexpr unsigned bot_offset = (len < 2U) ? 0U : 8U - lead_z_top;
-
       const uint64_t dig_2 = div_2 - ((dig_1 << 1) + (dig_1 << 3));
       const uint64_t dig_3 = div_3 - ((div_2 << 1) + (div_2 << 3));
       const uint64_t dig_4 = div_4 - ((div_3 << 1) + (div_3 << 3));
@@ -457,13 +447,10 @@ namespace Bin2Chars::Helpers::Simd
       const uint64_t dig_10 = input - ((div_9 << 1) + (div_9 << 3));
 
       const uint64_t top_digits = dig_1 | dig_2 << 8U | dig_3 << 16U | dig_4 << 24U | dig_5 << 32U | dig_6 << 40U | dig_7 << 48U | dig_8 << 56U;
-      const unsigned bot_digits = static_cast<unsigned>(dig_9 | dig_10 << 8U);
+      const auto bot_digits = static_cast<unsigned>(dig_9 | dig_10 << 8U);
 
       const uint64_t top_chars = top_digits + ASCII_ZERO;
-      const unsigned bot_chars = static_cast<unsigned>(bot_digits + ASCII_ZERO);
-
-      const uint64_t output_top = top_chars >> (lead_z_top << 3U);
-      const unsigned output_bot = bot_chars >> (lead_z_bot << 3U);
+      const auto bot_chars = static_cast<unsigned>(bot_digits + ASCII_ZERO);
 
       if constexpr(Num > 2)
       {
@@ -484,8 +471,6 @@ namespace Bin2Chars::Helpers::Simd
       }
 
       return MIN_LEN;
-
-      return len;
     }
 
     template <size_t Num>
