@@ -189,6 +189,59 @@ namespace Bin2Chars::Helpers::Simd
 #if defined(__clang__) && (defined(__ARM_NEON) || defined(__aarch64__))
   namespace ARM64
   {
+    inline __attribute__((always_inline)) void StoreU64(char *dst, uint64_t value) noexcept
+    {
+      __asm__ volatile("str %x[value], [%[dst]]" : : [dst] "r"(dst), [value] "r"(value) : "memory");
+    }
+
+    inline __attribute__((always_inline)) void StoreU32(char *dst, uint32_t value) noexcept
+    {
+      __asm__ volatile("str %w[value], [%[dst]]" : : [dst] "r"(dst), [value] "r"(value) : "memory");
+    }
+
+    inline __attribute__((always_inline)) void StoreU16(char *dst, uint16_t value) noexcept
+    {
+      __asm__ volatile("strh %w[value], [%[dst]]" : : [dst] "r"(dst), [value] "r"(value) : "memory");
+    }
+
+    inline __attribute__((always_inline)) void StoreU8(char *dst, uint8_t value) noexcept
+    {
+      __asm__ volatile("strb %w[value], [%[dst]]" : : [dst] "r"(dst), [value] "r"(value) : "memory");
+    }
+
+    template <size_t Num>
+    inline __attribute__((always_inline)) void StoreExactBytes(char *dst, uint64_t value) noexcept
+    {
+      static_assert(Num >= 1 && Num <= 8);
+
+      if constexpr(Num >= 8)
+      {
+        StoreU64(dst, value);
+      }
+      else if constexpr(Num >= 4)
+      {
+        StoreU32(dst, static_cast<uint32_t>(value));
+
+        if constexpr(Num > 4)
+        {
+          StoreExactBytes<Num - 4>(dst + 4, value >> 32U);
+        }
+      }
+      else if constexpr(Num >= 2)
+      {
+        StoreU16(dst, static_cast<uint16_t>(value));
+
+        if constexpr(Num > 2)
+        {
+          StoreExactBytes<Num - 2>(dst + 2, value >> 16U);
+        }
+      }
+      else
+      {
+        StoreU8(dst, static_cast<uint8_t>(value));
+      }
+    }
+
     using uint128_t = unsigned __int128;
 
     template <typename T>
@@ -412,8 +465,25 @@ namespace Bin2Chars::Helpers::Simd
       const uint64_t output_top = top_chars >> (lead_z_top << 3U);
       const unsigned output_bot = bot_chars >> (lead_z_bot << 3U);
 
-      std::memcpy(buff, &output_top, sizeof(output_top));
-      std::memcpy(buff + bot_offset, &output_bot, sizeof(output_bot));
+      if constexpr(Num > 2)
+      {
+        constexpr unsigned LEAD_Z_TOP = 10U - Num;
+
+        const uint64_t output_top = top_chars >> (LEAD_Z_TOP << 3U);
+
+        StoreExactBytes<Num - 2>(buff, output_top);
+        StoreExactBytes<2>(buff + Num - 2, bot_chars);
+      }
+      else if constexpr(Num == 2)
+      {
+        StoreExactBytes<2>(buff, bot_chars);
+      }
+      else
+      {
+        StoreExactBytes<1>(buff, bot_chars >> 8U);
+      }
+
+      return MIN_LEN;
 
       return len;
     }
@@ -457,6 +527,46 @@ namespace Bin2Chars::Helpers::Simd
 
   namespace x86_64
   {
+#if (defined(__AVX512BW__) && defined(__AVX512VL__)) || defined(__AVX2__)
+
+    template <size_t offset, size_t remaining>
+    inline void StoreExactBytesImpl(char *dst, __m128i value) noexcept
+    {
+      static_assert(offset <= 16);
+      static_assert(remaining <= 16 - offset);
+
+      if constexpr(remaining >= 8)
+      {
+        _mm_storeu_si64(dst + offset, _mm_srli_si128(value, offset));
+        StoreExactBytesImpl<offset + 8, remaining - 8>(dst, value);
+      }
+      else if constexpr(remaining >= 4)
+      {
+        _mm_storeu_si32(dst + offset, _mm_srli_si128(value, offset));
+        StoreExactBytesImpl<offset + 4, remaining - 4>(dst, value);
+      }
+      else if constexpr(remaining >= 2)
+      {
+        _mm_storeu_si16(dst + offset, _mm_srli_si128(value, offset));
+        StoreExactBytesImpl<offset + 2, remaining - 2>(dst, value);
+      }
+      else if constexpr(remaining == 1)
+      {
+        const __m128i shifted = _mm_srli_si128(value, offset);
+        dst[offset] = static_cast<char>(static_cast<unsigned char>(_mm_cvtsi128_si32(shifted)));
+      }
+    }
+
+    template <size_t Num>
+    inline void StoreExactBytes(char *dst, __m128i value) noexcept
+    {
+      static_assert(Num <= 10, "uint32_t has AT MOST 10 digits");
+
+      StoreExactBytesImpl<0, Num>(dst, value);
+    }
+
+#endif
+
     template <typename T>
       requires(std::is_integral_v<T> && std::is_unsigned_v<T>)
     static uint32_t WriteCharsToPtrFowardReturnLength(char *buff, const T &input) noexcept;
@@ -649,11 +759,7 @@ namespace Bin2Chars::Helpers::Simd
       const __m128i final_indices = _mm_add_epi8(INDICES, LEAD_Z_LANES);
       const __m128i output_chars = _mm_shuffle_epi8(ascii_vec, final_indices);
 
-      _mm_storeu_si64(reinterpret_cast<void *>(buff), output_chars);
-
-      const __m128i top_top = _mm_srli_si128(output_chars, 8);
-
-      _mm_storeu_si16(reinterpret_cast<void *>(buff + 8), top_top);
+      StoreExactBytes<Num>(buff, output_chars);
 
       return MIN_LEN;
     }
@@ -906,11 +1012,7 @@ namespace Bin2Chars::Helpers::Simd
       const __m128i final_indices = _mm_add_epi8(INDICES, LEAD_Z_LANES);
       const __m128i output_chars = _mm_shuffle_epi8(ascii_vec, final_indices);
 
-      _mm_storeu_si64(reinterpret_cast<void *>(buff), output_chars);
-
-      const __m128i top_top = _mm_srli_si128(output_chars, 8);
-
-      _mm_storeu_si16(reinterpret_cast<void *>(buff + 8), top_top);
+      StoreExactBytes<Num>(buff, output_chars);
 
       return MIN_LEN;
     }
@@ -929,7 +1031,7 @@ namespace Bin2Chars::Helpers::Simd
       auto val = input;
       while(val >= 100)
       {
-        auto const num = (val % 100) * 2;
+        const auto num = (val % 100) * 2;
         val /= 100;
         buff[pos] = digits[num + 1];
         buff[pos - 1] = digits[num];
@@ -938,7 +1040,7 @@ namespace Bin2Chars::Helpers::Simd
 
       if(val >= 10)
       {
-        auto const num = val * 2;
+        const auto num = val * 2;
         buff[1] = digits[num + 1];
         buff[0] = digits[num];
       }
@@ -958,7 +1060,7 @@ namespace Bin2Chars::Helpers::Simd
       auto val = input;
       while(val >= 100)
       {
-        auto const num = (val % 100) * 2;
+        const auto num = (val % 100) * 2;
         val /= 100;
         buff[pos] = digits[num + 1];
         buff[pos - 1] = digits[num];
@@ -967,7 +1069,7 @@ namespace Bin2Chars::Helpers::Simd
 
       if(val >= 10)
       {
-        auto const num = val * 2;
+        const auto num = val * 2;
         buff[1] = digits[num + 1];
         buff[0] = digits[num];
       }
@@ -988,9 +1090,9 @@ namespace Bin2Chars::Helpers::Simd
       std::memset(buff, '0', MIN_LEN);
       unsigned pos = MIN_LEN - 1;
       auto val = input;
-      while(val >= 100 && pos >= 1)
+      while(val >= 100 && pos > 1)
       {
-        auto const num = (val % 100) * 2;
+        const auto num = (val % 100) * 2;
         val /= 100;
         buff[pos] = digits[num + 1];
         buff[pos - 1] = digits[num];
@@ -999,7 +1101,7 @@ namespace Bin2Chars::Helpers::Simd
 
       if(val >= 10)
       {
-        auto const num = val * 2;
+        const auto num = (val % 100) * 2;
         buff[pos] = digits[num + 1];
         if(pos >= 1)
         {
