@@ -242,7 +242,11 @@ namespace Bin2Chars::Helpers::Simd
       }
     }
 
-    using uint128_t = unsigned __int128;
+#if defined(__SIZEOF_INT128__)
+    __extension__ using uint128_t = unsigned __int128;
+#else
+#error "Bin2Chars requires compiler support for unsigned __int128"
+#endif
 
     template <typename T>
       requires(std::is_integral_v<T> && std::is_unsigned_v<T>)
@@ -253,25 +257,32 @@ namespace Bin2Chars::Helpers::Simd
     {
       const constexpr uint64_t ASCII_ZERO = 0x30303030'30303030;
 
-      const uint64_t dig_1 = (static_cast<uint128_t>(input) * 0x760F253EDB4AB0D3ULL) >> 126U;
-      const uint64_t div_2_tmp = (static_cast<uint128_t>(input) * 0x2725DD1D243ABA0FULL) >> 64U, div_2 = (((input - div_2_tmp) >> 1) + div_2_tmp) >> 59;
-      const uint64_t div_3_tmp = (static_cast<uint128_t>(input) * 0x70EF54646D496893ULL) >> 64U, div_3 = (((input - div_3_tmp) >> 1) + div_3_tmp) >> 56;
-      const uint64_t div_4 = (static_cast<uint128_t>(input) * 0x39A5652FB1137857ULL) >> 115U;
-      const uint64_t div_5_tmp = (static_cast<uint128_t>(input) * 0x203AF9EE756159B3ULL) >> 64U, div_5 = (((input - div_5_tmp) >> 1) + div_5_tmp) >> 49;
-      const uint64_t div_6 = (static_cast<uint128_t>(input) * 0xB424DC35095CD81ULL) >> 106U;
-      const uint64_t div_7 = (static_cast<uint128_t>(input) * 0x384B84D092ED0385ULL) >> 105U;
-      const uint64_t div_8 = (static_cast<uint128_t>(input) * 0x232F33025BD42233ULL) >> 101U;
-      const uint64_t div_9 = (static_cast<uint128_t>(input) * 0xAFEBFF0BCB24AAFFULL) >> 100U;
-      const uint64_t div_10 = (static_cast<uint128_t>(input) * 0xDBE6FECEBDEDD5BFULL) >> 97U;
-      const uint64_t div_11_tmp = (static_cast<uint128_t>(input) * 0x12E0BE826D694B2FULL) >> 64U, div_11 = (((input - div_11_tmp) >> 1) + div_11_tmp) >> 29;
-      const uint64_t div_12 = (static_cast<uint128_t>(input) * 0xABCC77118461CEFDULL) >> 90U;
-      const uint64_t div_13 = (static_cast<uint128_t>(input) * 0xD6BF94D5E57A42BDULL) >> 87U;
-      const uint64_t div_14 = (static_cast<uint128_t>(input) * 0x431BDE82D7B634DBULL) >> 82U;
-      const uint64_t div_15_tmp = (static_cast<uint128_t>(input) * 0x4F8B588E368F0847ULL) >> 64U, div_15 = (((input - div_15_tmp) >> 1) + div_15_tmp) >> 16;
-      const uint64_t div_16 = (static_cast<uint128_t>(input) * 0x346DC5D63886594BULL) >> 75;
-      const uint64_t div_17_tmp = (static_cast<uint128_t>(input) * 0x624DD2F1A9FBE77ULL) >> 64U, div_17 = (((input - div_17_tmp) >> 1) + div_17_tmp) >> 9;
-      const uint64_t div_18_tmp = (static_cast<uint128_t>(input) * 0x47AE147AE147AE15ULL) >> 64U, div_18 = (((input - div_18_tmp) >> 1) + div_18_tmp) >> 6;
-      const uint64_t div_19 = (static_cast<uint128_t>(input) * 0xCCCCCCCCCCCCCCCDULL) >> 67;
+      const auto dig_1 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x760F253EDB4AB0D3ULL) >> 126U);
+      const auto div_2_tmp = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x2725DD1D243ABA0FULL) >> 64U);
+      const uint64_t div_2 = (((input - div_2_tmp) >> 1) + div_2_tmp) >> 59;
+      const auto div_3_tmp = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x70EF54646D496893ULL) >> 64U);
+      const uint64_t div_3 = (((input - div_3_tmp) >> 1) + div_3_tmp) >> 56;
+      const auto div_4 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x39A5652FB1137857ULL) >> 115U);
+      const auto div_5_tmp = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x203AF9EE756159B3ULL) >> 64U);
+      const uint64_t div_5 = (((input - div_5_tmp) >> 1) + div_5_tmp) >> 49;
+      const auto div_6 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0xB424DC35095CD81ULL) >> 106U);
+      const auto div_7 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x384B84D092ED0385ULL) >> 105U);
+      const auto div_8 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x232F33025BD42233ULL) >> 101U);
+      const auto div_9 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0xAFEBFF0BCB24AAFFULL) >> 100U);
+      const auto div_10 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0xDBE6FECEBDEDD5BFULL) >> 97U);
+      const auto div_11_tmp = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x12E0BE826D694B2FULL) >> 64U);
+      const uint64_t div_11 = (((input - div_11_tmp) >> 1) + div_11_tmp) >> 29;
+      const auto div_12 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0xABCC77118461CEFDULL) >> 90U);
+      const auto div_13 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0xD6BF94D5E57A42BDULL) >> 87U);
+      const auto div_14 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x431BDE82D7B634DBULL) >> 82U);
+      const auto div_15_tmp = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x4F8B588E368F0847ULL) >> 64U);
+      const uint64_t div_15 = (((input - div_15_tmp) >> 1) + div_15_tmp) >> 16;
+      const auto div_16 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x346DC5D63886594BULL) >> 75);
+      const auto div_17_tmp = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x624DD2F1A9FBE77ULL) >> 64U);
+      const uint64_t div_17 = (((input - div_17_tmp) >> 1) + div_17_tmp) >> 9;
+      const auto div_18_tmp = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0x47AE147AE147AE15ULL) >> 64U);
+      const uint64_t div_18 = (((input - div_18_tmp) >> 1) + div_18_tmp) >> 6;
+      const auto div_19 = static_cast<uint64_t>((static_cast<uint128_t>(input) * 0xCCCCCCCCCCCCCCCDULL) >> 67);
 
       const unsigned len = calculate_len(input);
 
@@ -303,11 +314,11 @@ namespace Bin2Chars::Helpers::Simd
 
       const uint64_t top_digits = dig_1 | dig_2 << 8U | dig_3 << 16U | dig_4 << 24U | dig_5 << 32U | dig_6 << 40U | dig_7 << 48U | dig_8 << 56U;
       const uint64_t mid_digits = dig_9 | dig_10 << 8U | dig_11 << 16U | dig_12 << 24U | dig_13 << 32U | dig_14 << 40U | dig_15 << 48U | dig_16 << 56U;
-      const unsigned bot_digits = static_cast<unsigned>(dig_17 | dig_18 << 8U | dig_19 << 16U | dig_20 << 24U);
+      const auto bot_digits = static_cast<unsigned>(dig_17 | dig_18 << 8U | dig_19 << 16U | dig_20 << 24U);
 
       const uint64_t top_chars = top_digits + ASCII_ZERO;
       const uint64_t mid_chars = mid_digits + ASCII_ZERO;
-      const unsigned bot_chars = static_cast<unsigned>(bot_digits + ASCII_ZERO);
+      const auto bot_chars = static_cast<unsigned>(bot_digits + ASCII_ZERO);
 
       const uint64_t output_top = (lead_z_top >= 8) ? 0ULL : top_chars >> (lead_z_top << 3U);
       const uint64_t output_mid = (lead_z_mid >= 8) ? 0ULL : mid_chars >> (lead_z_mid << 3U);
@@ -325,15 +336,17 @@ namespace Bin2Chars::Helpers::Simd
     {
       const constexpr uint64_t ASCII_ZERO = 0x30303030'30303030;
 
-      const unsigned tmp_div_1 = (static_cast<uint64_t>(input) * 0x12E0BE83ULL) >> 32U, dig_1 = (((input - tmp_div_1) >> 1) + tmp_div_1) >> 29U;
-      const unsigned div_2 = (static_cast<uint64_t>(input) * 0x55E63B89U) >> 57;
-      const unsigned div_3 = (static_cast<uint64_t>(input) * 0x6B5FCA6BU) >> 54;
-      const unsigned div_4 = (static_cast<uint64_t>(input) * 0x431BDE83U) >> 50;
-      const unsigned tmp_div_5 = (static_cast<uint64_t>(input) * 0x4F8B588FULL) >> 32U, div_5 = (((input - tmp_div_5) >> 1) + tmp_div_5) >> 16U;
-      const unsigned div_6 = (static_cast<uint64_t>(input) * 0xD1B71759ULL) >> 45U;
-      const unsigned div_7 = (static_cast<uint64_t>(input) * 0x10624DD3ULL) >> 38U;
-      const unsigned div_8 = (static_cast<uint64_t>(input) * 0x51EB851FULL) >> 37U;
-      const unsigned div_9 = (static_cast<uint64_t>(input) * 0xCCCCCCCDULL) >> 35U;
+      const auto tmp_div_1 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x12E0BE83ULL) >> 32U);
+      const uint32_t dig_1 = (((input - tmp_div_1) >> 1) + tmp_div_1) >> 29U;
+      const auto div_2 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x55E63B89U) >> 57);
+      const auto div_3 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x6B5FCA6BU) >> 54);
+      const auto div_4 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x431BDE83U) >> 50);
+      const auto tmp_div_5 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x4F8B588FULL) >> 32U);
+      const uint32_t div_5 = (((input - tmp_div_5) >> 1) + tmp_div_5) >> 16U;
+      const auto div_6 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0xD1B71759ULL) >> 45U);
+      const auto div_7 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x10624DD3ULL) >> 38U);
+      const auto div_8 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x51EB851FULL) >> 37U);
+      const auto div_9 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0xCCCCCCCDULL) >> 35U);
 
       const unsigned len = calculate_len(input);
 
@@ -372,9 +385,9 @@ namespace Bin2Chars::Helpers::Simd
       const uint64_t u8_acii_zero = 0x3030'3030'3030'3030ULL;
 
       const uint64_t dig_1 = static_cast<uint64_t>(input) * 0xD1B71759U >> 45U;
-      const unsigned prod_2 = static_cast<uint64_t>(input) * 0x10624DD3U >> 38U;
-      const unsigned prod_3 = static_cast<uint64_t>(input) * 0x51EB851FU >> 37U;
-      const unsigned prod_4 = static_cast<uint64_t>(input) * 0xCCCCCCCDU >> 35U;
+      const auto prod_2 = static_cast<uint32_t>(static_cast<uint64_t>(input) * 0x10624DD3U >> 38U);
+      const auto prod_3 = static_cast<uint32_t>(static_cast<uint64_t>(input) * 0x51EB851FU >> 37U);
+      const auto prod_4 = static_cast<uint32_t>(static_cast<uint64_t>(input) * 0xCCCCCCCDU >> 35U);
 
       const unsigned len = calculate_len(input);
       const unsigned lead_z = (5U - len) << 3U;
@@ -421,20 +434,22 @@ namespace Bin2Chars::Helpers::Simd
     template <size_t Num>
     inline uint32_t WriteExactlyNumCharsToPtrFowardReturnLength(char *buff, const uint32_t &input) noexcept
     {
-      static_assert(Num <= 10, "uint32_t has AT MOST 10 digits");
+      static_assert(Num >= 1 && Num <= 10, "uint32_t requires 1-10 digits");
       constexpr unsigned MIN_LEN = Num;
 
       constexpr uint64_t ASCII_ZERO = 0x30303030'30303030;
 
-      const unsigned tmp_div_1 = (static_cast<uint64_t>(input) * 0x12E0BE83ULL) >> 32U, dig_1 = (((input - tmp_div_1) >> 1) + tmp_div_1) >> 29U;
-      const unsigned div_2 = (static_cast<uint64_t>(input) * 0x55E63B89U) >> 57;
-      const unsigned div_3 = (static_cast<uint64_t>(input) * 0x6B5FCA6BU) >> 54;
-      const unsigned div_4 = (static_cast<uint64_t>(input) * 0x431BDE83U) >> 50;
-      const unsigned tmp_div_5 = (static_cast<uint64_t>(input) * 0x4F8B588FULL) >> 32U, div_5 = (((input - tmp_div_5) >> 1) + tmp_div_5) >> 16U;
-      const unsigned div_6 = (static_cast<uint64_t>(input) * 0xD1B71759ULL) >> 45U;
-      const unsigned div_7 = (static_cast<uint64_t>(input) * 0x10624DD3ULL) >> 38U;
-      const unsigned div_8 = (static_cast<uint64_t>(input) * 0x51EB851FULL) >> 37U;
-      const unsigned div_9 = (static_cast<uint64_t>(input) * 0xCCCCCCCDULL) >> 35U;
+      const auto tmp_div_1 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x12E0BE83ULL) >> 32U);
+      const uint32_t dig_1 = (((input - tmp_div_1) >> 1) + tmp_div_1) >> 29U;
+      const auto div_2 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x55E63B89U) >> 57);
+      const auto div_3 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x6B5FCA6BU) >> 54);
+      const auto div_4 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x431BDE83U) >> 50);
+      const auto tmp_div_5 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x4F8B588FULL) >> 32U);
+      const uint32_t div_5 = (((input - tmp_div_5) >> 1) + tmp_div_5) >> 16U;
+      const auto div_6 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0xD1B71759ULL) >> 45U);
+      const auto div_7 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x10624DD3ULL) >> 38U);
+      const auto div_8 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0x51EB851FULL) >> 37U);
+      const auto div_9 = static_cast<uint32_t>((static_cast<uint64_t>(input) * 0xCCCCCCCDULL) >> 35U);
 
       const uint64_t dig_2 = div_2 - ((dig_1 << 1) + (dig_1 << 3));
       const uint64_t dig_3 = div_3 - ((div_2 << 1) + (div_2 << 3));
@@ -476,16 +491,16 @@ namespace Bin2Chars::Helpers::Simd
     template <size_t Num>
     inline uint32_t WriteAtLeastNumCharsToPtrFowardReturnLength(char *buff, const uint16_t &input) noexcept
     {
-      static_assert(Num <= 5, "uint16_t has AT MOST 5 digits");
+      static_assert(Num >= 1 && Num <= 5, "uint16_t requires 1-5 digits");
       constexpr unsigned MIN_LEN = Num;
       constexpr unsigned MIN_LEAD_Z = (5 - Num) << 3U;
 
       const uint64_t u8_acii_zero = 0x3030'3030'3030'3030ULL;
 
       const uint64_t dig_1 = static_cast<uint64_t>(input) * 0xD1B71759U >> 45U;
-      const unsigned prod_2 = static_cast<uint64_t>(input) * 0x10624DD3U >> 38U;
-      const unsigned prod_3 = static_cast<uint64_t>(input) * 0x51EB851FU >> 37U;
-      const unsigned prod_4 = static_cast<uint64_t>(input) * 0xCCCCCCCDU >> 35U;
+      const auto prod_2 = static_cast<uint32_t>(static_cast<uint64_t>(input) * 0x10624DD3U >> 38U);
+      const auto prod_3 = static_cast<uint32_t>(static_cast<uint64_t>(input) * 0x51EB851FU >> 37U);
+      const auto prod_4 = static_cast<uint32_t>(static_cast<uint64_t>(input) * 0xCCCCCCCDU >> 35U);
 
       const unsigned len = calculate_len(input);
       const unsigned lead_z = std::min((5U - len) << 3U, MIN_LEAD_Z);
@@ -545,7 +560,7 @@ namespace Bin2Chars::Helpers::Simd
     template <size_t Num>
     inline void StoreExactBytes(char *dst, __m128i value) noexcept
     {
-      static_assert(Num <= 10, "uint32_t has AT MOST 10 digits");
+      static_assert(Num >= 1 && Num <= 10, "uint32_t requires 1-10 digits");
 
       StoreExactBytesImpl<0, Num>(dst, value);
     }
@@ -560,7 +575,7 @@ namespace Bin2Chars::Helpers::Simd
 
     using uint128_t = __uint128_t;
 
-    inline BIN2CHARS_ALWAYS_INLINE __m512i umul_hi_32x16(const __m512i a, const __m512i b) noexcept
+    BIN2CHARS_ALWAYS_INLINE __m512i umul_hi_32x16(const __m512i a, const __m512i b) noexcept
     {
       const __m512i even_prod = _mm512_mul_epu32(a, b);
       const __m512i odd_prod = _mm512_mul_epu32(_mm512_srli_epi64(a, 32U), _mm512_srli_epi64(b, 32U));
@@ -706,7 +721,7 @@ namespace Bin2Chars::Helpers::Simd
     template <size_t Num>
     inline uint32_t WriteExactlyNumCharsToPtrFowardReturnLength(char *buff, const uint32_t &input) noexcept
     {
-      static_assert(Num <= 10, "uint32_t has AT MOST 10 digits");
+      static_assert(Num >= 1 && Num <= 10, "uint32_t requires 1-10 digits");
       constexpr unsigned MIN_LEN = Num;
       constexpr unsigned MIN_LEAD_Z = 10 - Num;
 
@@ -930,7 +945,7 @@ namespace Bin2Chars::Helpers::Simd
     template <size_t Num>
     inline uint32_t WriteExactlyNumCharsToPtrFowardReturnLength(char *buff, const uint32_t &input) noexcept
     {
-      static_assert(Num <= 10, "uint32_t has AT MOST 10 digits");
+      static_assert(Num >= 1 && Num <= 10, "uint32_t requires 1-10 digits");
       constexpr unsigned MIN_LEN = Num;
       constexpr unsigned MIN_LEAD_Z = 10 - Num;
 
@@ -1069,7 +1084,7 @@ namespace Bin2Chars::Helpers::Simd
     template <size_t Num>
     inline uint32_t WriteExactlyNumCharsToPtrFowardReturnLength(char *buff, const uint32_t &input) noexcept
     {
-      static_assert(Num <= 10, "uint32_t has AT MOST 10 digits");
+      static_assert(Num >= 1 && Num <= 10, "uint32_t requires 1-10 digits");
       constexpr unsigned MIN_LEN = Num;
 
       std::memset(buff, '0', MIN_LEN);
@@ -1159,7 +1174,7 @@ namespace Bin2Chars::Helpers::Simd
     template <size_t Num>
     inline uint32_t WriteAtLeastNumCharsToPtrFowardReturnLength(char *buff, const uint16_t &input) noexcept
     {
-      static_assert(Num <= 5, "uint16_t has AT MOST 5 digits");
+      static_assert(Num >= 1 && Num <= 5, "uint16_t requires 1-5 digits");
       constexpr unsigned MIN_LEN = Num;
       constexpr unsigned MIN_LEAD_Z = (5 - Num) << 3U;
 
