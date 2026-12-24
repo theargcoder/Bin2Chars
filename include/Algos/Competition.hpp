@@ -10,7 +10,7 @@
 namespace Bin2Chars::Numeric::Std
 {
   template <bool SCIENTIFIC, typename Type>
-  static auto to_string(Type value, const int &PRECISION)
+  inline auto to_string(Type value, const int &PRECISION)
   {
     std::string buff;
 
@@ -116,7 +116,7 @@ namespace Bin2Chars::Numeric::Ryu
 {
   namespace Exponential
   {
-    static std::string ToStr(double v, const int &PRECISION)
+    inline std::string ToStr(double v, const int &PRECISION)
     {
       const auto size = static_cast<size_t>(PRECISION) + 30;
 
@@ -127,7 +127,7 @@ namespace Bin2Chars::Numeric::Ryu
       return buff;
     }
 
-    static std::string ToStr(float v, const int &PRECISION)
+    inline std::string ToStr(float v, const int &PRECISION)
     {
       return ToStr(static_cast<double>(v), PRECISION);
     }
@@ -135,7 +135,7 @@ namespace Bin2Chars::Numeric::Ryu
 
   namespace Fixed
   {
-    static std::string ToStr(double v, const int &PRECISION)
+    inline std::string ToStr(double v, const int &PRECISION)
     {
       const auto size = static_cast<size_t>(PRECISION) + 340;
 
@@ -146,7 +146,7 @@ namespace Bin2Chars::Numeric::Ryu
       return buff;
     }
 
-    static std::string ToStr(float v, const int &PRECISION)
+    inline std::string ToStr(float v, const int &PRECISION)
     {
       return ToStr(static_cast<double>(v), PRECISION);
     }

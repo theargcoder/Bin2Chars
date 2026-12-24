@@ -21,7 +21,7 @@ namespace Bin2Chars::Numeric::Floating::DigitsPrecision
 {
   template <typename T>
     requires std::is_floating_point_v<T> && (Helpers::Templating::Assert::at_most_64_bit_double_radix_2<T>())
-  static unsigned ToStrWriteBuffReturnLen(char *buff, const T &input, int PRECISION)
+  inline unsigned ToStrWriteBuffReturnLen(char *buff, const T &input, int PRECISION)
   {
     if(PRECISION < 0) [[unlikely]] // UB if negative precision
     {
@@ -334,7 +334,7 @@ namespace Bin2Chars::Numeric::Floating::DigitsPrecision
 
   template <typename T>
     requires std::is_floating_point_v<T> && (Helpers::Templating::Assert::at_most_64_bit_double_radix_2<T>())
-  static std::string ToStr(const T &input, const int PRECISION)
+  inline std::string ToStr(const T &input, const int PRECISION)
   {
     const auto size = static_cast<size_t>(PRECISION) + 340;
 

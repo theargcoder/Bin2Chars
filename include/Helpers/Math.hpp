@@ -236,7 +236,7 @@ namespace Bin2Chars::Helpers::Math::Constexpr
 namespace Bin2Chars::Helpers::Math::Magic::Division
 {
   template <uint32_t N>
-  static uint32_t BIN2CHARS_ALWAYS_INLINE div_by_10_pow_n(const uint32_t &n)
+  BIN2CHARS_ALWAYS_INLINE uint32_t div_by_10_pow_n(const uint32_t &n)
   {
     static_assert(N != 0, "why divide by 1");
     static_assert(N <= std::numeric_limits<uint32_t>::digits10, "10 ^exp is greater that num of digits");
@@ -257,7 +257,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
   }
 
   template <uint32_t N>
-  static void BIN2CHARS_ALWAYS_INLINE div_by_10_pow_n_void(uint32_t &n)
+  BIN2CHARS_ALWAYS_INLINE void div_by_10_pow_n_void(uint32_t &n)
   {
     static_assert(N != 0, "why divide by 1");
     static_assert(N <= std::numeric_limits<uint32_t>::digits10, "10 ^exp is greater that num of digits");
@@ -276,7 +276,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
   }
 
   template <uint32_t DIV>
-  static uint32_t BIN2CHARS_ALWAYS_INLINE div_by_10_template(const uint32_t &numerator)
+  BIN2CHARS_ALWAYS_INLINE uint32_t div_by_10_template(const uint32_t &numerator)
   {
     static_assert(Helpers::Math::Constexpr::is_pow10(DIV), "only powers of 10 supported");
     static_assert(DIV != 0, "cant divide by 0");
@@ -297,7 +297,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
 
   template <typename Type>
     requires std::is_same_v<uint32_t, Type>
-  static uint32_t BIN2CHARS_ALWAYS_INLINE div_by_10_denominator(const Type &numerator, const Type &denominator)
+  BIN2CHARS_ALWAYS_INLINE uint32_t div_by_10_denominator(const Type &numerator, const Type &denominator)
   {
     // clang-format off
     if(denominator <= 10) { return div_by_10_pow_n<1>(numerator); }
@@ -314,7 +314,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
   }
 
   template <uint64_t N>
-  static inline auto div_by_10_pow_n(const uint64_t &n)
+  BIN2CHARS_ALWAYS_INLINE auto div_by_10_pow_n(const uint64_t &n)
   {
     static_assert(N != 0, "why divide by 1");
     static_assert(N <= std::numeric_limits<uint64_t>::digits10, "10 ^exp is greater that num of digits");
@@ -343,7 +343,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
   }
 
   template <uint64_t N>
-  static BIN2CHARS_ALWAYS_INLINE void div_by_10_pow_n_void(uint64_t &n)
+  BIN2CHARS_ALWAYS_INLINE void div_by_10_pow_n_void(uint64_t &n)
   {
     static_assert(N != 0, "why divide by 1");
     static_assert(N <= std::numeric_limits<uint64_t>::digits10, "10 ^exp is greater that num of digits");
@@ -370,8 +370,9 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
     else if constexpr(N == 19) { n = Helpers::Assembly::umulh64(n, 0x760F253EDB4AB0D3ULL) >> 62U; }
     // clang-format on
   }
+
   template <uint64_t DIV>
-  static BIN2CHARS_ALWAYS_INLINE auto div_by_10_pow_template(const uint64_t &n)
+  BIN2CHARS_ALWAYS_INLINE auto div_by_10_pow_template(const uint64_t &n)
   {
     static_assert(Helpers::Math::Constexpr::is_pow10(DIV), "only powers of 10 supported");
     static_assert(DIV != 0, "cant divide by 0");
@@ -402,7 +403,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
 
   template <typename Type>
     requires std::is_same_v<uint64_t, Type>
-  static auto div_by_10_denominator(const Type &numerator, const Type &denominator)
+  BIN2CHARS_ALWAYS_INLINE auto div_by_10_denominator(const Type &numerator, const Type &denominator)
   {
     // clang-format off
     if (denominator <= 10) {  return div_by_10_pow_n<1>(numerator); }
@@ -429,7 +430,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
   }
 
   template <typename T>
-  static auto top_digit(const T &input)
+  BIN2CHARS_ALWAYS_INLINE auto top_digit(const T &input)
   {
     return div_by_10_denominator(input, input / 10);
   }
@@ -439,7 +440,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Division
 namespace Bin2Chars::Helpers::Math::Magic::Modulo
 {
   template <uint32_t N>
-  static BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n(const uint32_t &n)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n(const uint32_t &n)
   {
     static_assert(N != 0, "why modide by 1");
     static_assert(N <= std::numeric_limits<uint32_t>::digits10, "10 ^exp is greater that num of digits");
@@ -459,7 +460,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
 
   template <uint32_t N, typename Type>
     requires std::is_unsigned_v<Type> && (sizeof(Type) >= sizeof(uint32_t))
-  static BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n_void(uint32_t &quotient, Type &remainder)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n_void(uint32_t &quotient, Type &remainder)
   {
     static_assert(N != 0, "why modide by 1");
     static_assert(N <= std::numeric_limits<uint32_t>::digits10, "10 ^exp is greater that num of digits");
@@ -478,7 +479,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
     // clang-format on
   }
 
-  static auto mod_by_10_denominator(const uint32_t &numerator, const uint32_t &denominator)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_denominator(const uint32_t &numerator, const uint32_t &denominator)
   {
     // clang-format off
     if(denominator <= 10) { return mod_by_10_pow_n<1>(numerator); }
@@ -495,7 +496,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
   }
 
   template <uint32_t MOD>
-  static BIN2CHARS_ALWAYS_INLINE auto mod_by_10_template(const uint32_t &numerator)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_template(const uint32_t &numerator)
   {
     static_assert(Helpers::Math::Constexpr::is_pow10(MOD), "only powers of 10 supported");
     static_assert(MOD != 0, "cant mod by 0");
@@ -515,7 +516,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
   }
 
   template <uint32_t N>
-  static BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n(const uint64_t &n)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n(const uint64_t &n)
   {
     static_assert(N != 0, "why mod by 1");
     static_assert(N <= std::numeric_limits<uint64_t>::digits10, "10 ^exp is greater that num of digits");
@@ -545,7 +546,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
 
   template <uint32_t N, typename Type>
     requires std::is_unsigned_v<Type> && (sizeof(Type) >= sizeof(uint64_t))
-  static BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n_void(uint64_t &quotient, Type &remainder)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_pow_n_void(uint64_t &quotient, Type &remainder)
   {
 
     static_assert(N != 0, "why mod by 1");
@@ -577,7 +578,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
   }
 
   template <uint64_t MOD>
-  static BIN2CHARS_ALWAYS_INLINE auto mod_by_10_template(const uint64_t &numerator)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_template(const uint64_t &numerator)
   {
     static_assert(Helpers::Math::Constexpr::is_pow10(MOD), "only powers of 10 supported");
     static_assert(MOD != 0, "cant mod by 0");
@@ -607,7 +608,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
     // clang-format on
   }
 
-  static auto mod_by_10_denominator(const uint64_t &numerator, const uint64_t &denominator)
+  BIN2CHARS_ALWAYS_INLINE auto mod_by_10_denominator(const uint64_t &numerator, const uint64_t &denominator)
   {
     // clang-format off
     if (denominator <= 10) {  return mod_by_10_pow_n<1>(numerator); }
@@ -637,7 +638,7 @@ namespace Bin2Chars::Helpers::Math::Magic::Modulo
 
 namespace Bin2Chars::Helpers::Math::Precision
 {
-  static void truncate_plus_1_quo_rem(uint32_t &quotient, uint32_t &rem, const auto &PRECISION)
+  BIN2CHARS_ALWAYS_INLINE void truncate_plus_1_quo_rem(uint32_t &quotient, uint32_t &rem, const auto &PRECISION)
   {
     // clang-format off
     switch(PRECISION)
@@ -657,7 +658,7 @@ namespace Bin2Chars::Helpers::Math::Precision
     // clang-format on
   }
 
-  static void truncate_plus_1_quo_rem(uint64_t &quotient, uint64_t &rem, const auto &PRECISION)
+  BIN2CHARS_ALWAYS_INLINE void truncate_plus_1_quo_rem(uint64_t &quotient, uint64_t &rem, const auto &PRECISION)
   {
     // clang-format off
     switch(PRECISION)
@@ -691,10 +692,10 @@ namespace Bin2Chars::Helpers::Math::IEEE754
 {
   template <typename Float_t, typename Mantissa_t>
     requires std::is_floating_point_v<Float_t> && std::numeric_limits<Float_t>::is_iec559
-  static bool GetMantissaExponent(const Float_t &input, uint8_t &sign, Mantissa_t &mantissa, int &exponent) noexcept;
+  inline bool GetMantissaExponent(const Float_t &input, uint8_t &sign, Mantissa_t &mantissa, int &exponent) noexcept;
 
   template <>
-  bool GetMantissaExponent<float, uint64_t>(const float &input, uint8_t &sign, uint64_t &mantissa, int &exponent) noexcept
+  inline bool GetMantissaExponent<float, uint64_t>(const float &input, uint8_t &sign, uint64_t &mantissa, int &exponent) noexcept
   {
     using underlying = uint32_t;
 
@@ -747,7 +748,7 @@ namespace Bin2Chars::Helpers::Math::IEEE754
   }
 
   template <>
-  bool GetMantissaExponent<double, uint64_t>(const double &input, uint8_t &sign, uint64_t &mantissa, int &exponent) noexcept
+  inline bool GetMantissaExponent<double, uint64_t>(const double &input, uint8_t &sign, uint64_t &mantissa, int &exponent) noexcept
   {
     using underlying = uint64_t;
 

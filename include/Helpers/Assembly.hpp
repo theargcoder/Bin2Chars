@@ -38,13 +38,13 @@
 
 namespace Bin2Chars::Helpers::Assembly
 {
-  static BIN2CHARS_ALWAYS_INLINE uint32_t umulh32(const uint64_t &a, const uint32_t &b) noexcept
+  static BIN2CHARS_ALWAYS_INLINE uint32_t umulh32(uint64_t a, uint32_t b) noexcept
   {
     // Preserves the original operation: multiply modulo 2^64, then take bits 32..63.
     return static_cast<uint32_t>((a * b) >> 32U);
   }
 
-  static BIN2CHARS_ALWAYS_INLINE uint64_t umulh64(const uint64_t &a, const uint64_t &b) noexcept
+  static BIN2CHARS_ALWAYS_INLINE uint64_t umulh64(uint64_t a, uint64_t b) noexcept
   {
 #if defined(_MSC_VER) && defined(_M_X64)
     uint64_t hi;

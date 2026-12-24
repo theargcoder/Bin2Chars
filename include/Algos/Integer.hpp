@@ -18,7 +18,7 @@ namespace Bin2Chars::Numeric::Integral
 {
   template <typename T>
     requires(std::is_integral_v<T> && std::is_unsigned_v<T>)
-  static uint32_t ToStrBufferedReturnLen(char *buff, const T &input)
+  inline uint32_t ToStrBufferedReturnLen(char *buff, const T &input)
   {
 #if defined(_MSC_VER) || defined(__x86_64__) || defined(__i386__)
     return Helpers::Simd::x86_64::WriteCharsToPtrFowardReturnLength<T>(buff, input);
@@ -29,7 +29,7 @@ namespace Bin2Chars::Numeric::Integral
 
   template <typename T>
     requires(std::is_integral_v<T> && std::is_signed_v<T>)
-  static uint32_t ToStrBufferedReturnLen(char *buff, const T &input)
+  inline uint32_t ToStrBufferedReturnLen(char *buff, const T &input)
   {
     const bool neg = input < 0;
     using UT = Helpers::Templating::Types::make_unsigned_t<T>;
@@ -46,7 +46,7 @@ namespace Bin2Chars::Numeric::Integral
 
   template <size_t Num, typename T>
     requires(std::is_integral_v<T> && std::is_unsigned_v<T>)
-  static uint32_t ToStrBufferedExactlyNumChars(char *buff, const T &input)
+  inline uint32_t ToStrBufferedExactlyNumChars(char *buff, const T &input)
   {
 #if defined(_MSC_VER) || defined(__x86_64__) || defined(__i386__)
     return Helpers::Simd::x86_64::WriteExactlyNumCharsToPtrFowardReturnLength<Num>(buff, input);
@@ -57,7 +57,7 @@ namespace Bin2Chars::Numeric::Integral
 
   template <size_t Num, typename T>
     requires(std::is_integral_v<T> && std::is_unsigned_v<T>)
-  static uint32_t ToStrBufferedAtLeastNumChars(char *buff, const T &input)
+  inline uint32_t ToStrBufferedAtLeastNumChars(char *buff, const T &input)
   {
 #if defined(_MSC_VER) || defined(__x86_64__) || defined(__i386__)
     return Helpers::Simd::x86_64::WriteAtLeastNumCharsToPtrFowardReturnLength<Num>(buff, input);
@@ -68,7 +68,7 @@ namespace Bin2Chars::Numeric::Integral
 
   template <typename T>
     requires std::is_integral_v<T> && std::is_signed_v<T>
-  static inline std::string ToStr(const T &input) noexcept
+  inline std::string ToStr(const T &input) noexcept
   {
     constexpr size_t size = (sizeof(T) == 1) ? 4 : (sizeof(T) == 2) ? 8 : (sizeof(T) <= 4) ? 11 : 20;
 
@@ -97,7 +97,7 @@ namespace Bin2Chars::Numeric::Integral
 
   template <typename T>
     requires std::is_integral_v<T> && std::is_unsigned_v<T>
-  static inline std::string ToStr(const T &input) noexcept
+  inline std::string ToStr(const T &input) noexcept
   {
     constexpr size_t size = (sizeof(T) == 1) ? 4 : (sizeof(T) == 2) ? 8 : (sizeof(T) <= 4) ? 10 : 20;
 
