@@ -34,6 +34,19 @@ jobs:
             cpp_compiler: g++
             build_type: Generic 
 
+          # GCC - Linux ARM64
+          - os: ubuntu-24.04-arm
+            compiler: GCC
+            c_compiler: gcc
+            cpp_compiler: g++
+            build_type: Release
+
+          - os: ubuntu-24.04-arm
+            compiler: GCC
+            c_compiler: gcc
+            cpp_compiler: g++
+            build_type: Debug
+
           # Clang
           - os: ubuntu-latest
             compiler: Clang

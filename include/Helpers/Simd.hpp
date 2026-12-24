@@ -1,8 +1,6 @@
 #pragma once
 
-#include "include/Helpers/Math.hpp"
 #include <algorithm>
-#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -13,6 +11,8 @@
 #elif defined(__ARM_NEON) || defined(__aarch64__)
 #include <arm_neon.h> // ARM SIMD
 #endif
+
+#include "include/Helpers/Math.hpp"
 
 namespace Bin2Chars::Helpers::Simd
 {
@@ -186,7 +186,7 @@ namespace Bin2Chars::Helpers::Simd
     }
   }
 
-#if defined(__clang__) && (defined(__ARM_NEON) || defined(__aarch64__))
+#if (defined(__ARM_NEON) || defined(__aarch64__))
   namespace ARM64
   {
     inline __attribute__((always_inline)) void StoreU64(char *dst, uint64_t value) noexcept
