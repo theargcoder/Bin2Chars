@@ -149,6 +149,7 @@ jobs:
           ctest
           --test-dir build
           --build-config ${{ matrix.build_type }}
+          --parallel
           --output-on-failure
           --stop-on-failure
 

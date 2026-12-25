@@ -94,12 +94,13 @@ namespace
     // for debug tests take WAY too long so make em speedy
     const constexpr auto SAMPLES = 25'000;
 #endif
-    const constexpr auto MAX_NUM = std::numeric_limits<Type>::max();
-    const constexpr Type RANGE = SAMPLES < MAX_NUM ? SAMPLES : MAX_NUM;
-    const constexpr Type MAX_ERRORS = 10;
+    constexpr size_t RANGE = SAMPLES;
+    constexpr size_t MAX_ERRORS = 10;
 
-    for(Type val = DELIM, errors = 0, max_iter = 0; ((PLUS) ? val < DELIM + RANGE : val > DELIM - RANGE) && errors < MAX_ERRORS && max_iter < RANGE;
-        (PLUS) ? val += JUMP : val -= JUMP, max_iter++)
+    size_t errors = 0;
+    size_t max_iter = 0;
+
+    for(Type val = DELIM; errors < MAX_ERRORS && max_iter < RANGE; (PLUS) ? val += JUMP : val -= JUMP, ++max_iter)
     {
       test_ct++;
       std::string bin2chars, std_format, ryu;
